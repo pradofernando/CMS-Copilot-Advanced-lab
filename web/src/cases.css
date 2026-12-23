@@ -256,8 +256,12 @@ dd {
   font-weight: 400;
 }
 .drawer footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
   border-top: 1px solid var(--line);
-  padding-top: 20px;
+  padding: 20px 0 var(--pad);
+  margin-bottom: calc(-1 * var(--pad));
 }
 .drawer footer p:not(:empty) {
   margin-top: 14px;
@@ -486,7 +490,7 @@ progress::-moz-progress-bar {
   overflow-wrap: anywhere;
   line-height: 1.65;
 }
-.handout-body > * + *,
+.handout .handout-body > * + *,
 .handout-body li + li {
   margin-top: 16px;
 }
@@ -499,12 +503,13 @@ progress::-moz-progress-bar {
 .handout-body li::marker {
   color: var(--accent);
 }
-.handout-body :is(pre, .handout-prompt) {
+.handout-body :is(.copy-line:has(pre), .handout-prompt) {
   background: var(--inset);
   padding: 16px;
   border-radius: 10px;
 }
 .handout-body pre {
+  min-width: 0;
   white-space: pre-wrap;
 }
 .handout-prompt .copy-line p span {

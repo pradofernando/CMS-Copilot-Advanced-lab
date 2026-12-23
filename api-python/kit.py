@@ -128,8 +128,8 @@ def inspect_kit(repository: Path) -> list[KitItem]:
         file = root / name
         present = file.is_file() and file.resolve() == file
         try:
-            valid = present and check(file.read_text(encoding="utf-8").strip())
-        except yaml.YAMLError:
+            valid = present and check(file.read_text(encoding="utf-8-sig").strip())
+        except (UnicodeDecodeError, yaml.YAMLError):
             valid = False
         result.append({"path": name, "present": present, "valid": valid})
     return result

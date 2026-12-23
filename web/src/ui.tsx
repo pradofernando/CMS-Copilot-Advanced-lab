@@ -47,12 +47,14 @@ export function CopyLine({
   intro,
   prompt,
   label = "shared prompt",
+  codeBlock = false,
 }: {
   intro?: string;
   prompt: string;
   label?: string;
+  codeBlock?: boolean;
 }) {
-  const target = useRef<HTMLSpanElement>(null);
+  const target = useRef<HTMLElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const [feedback, setFeedback] = useState("");
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -77,10 +79,16 @@ export function CopyLine({
 
   return (
     <div className={`copy-line ${intro ? "" : "shared"}`}>
-      <p>
-        {intro && <>{intro} </>}
-        <span ref={target}>{prompt}</span>
-      </p>
+      {codeBlock ? (
+        <pre>
+          <code ref={target}>{prompt}</code>
+        </pre>
+      ) : (
+        <p>
+          {intro && <>{intro} </>}
+          <span ref={target}>{prompt}</span>
+        </p>
+      )}
       <button className="outline" onClick={copy} aria-label={`Copy ${intro ? prompt : label}`}>
         {!feedback && <Icon name="copy" size={16} />}
         {feedback || "Copy"}

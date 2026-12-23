@@ -21,7 +21,11 @@ it("keeps the YAML block separate from the prompt and formats bold text and code
   );
   expect(html).toContain("<strong>Prompt:</strong>");
   expect(html).toContain("<code>chat.agentHost.handoffs.enabled</code>");
-  expect(html).toContain("<pre><code>handoffs:\n  - label:");
+  expect(html).toContain('aria-label="Copy prompt"');
+  expect(html).toContain('aria-label="Copy handoffs"');
+  expect(html).toContain(
+    "<pre><code>handoffs:\n  - label: Write tests for these findings\n    agent: Test Writer\n    prompt: Write tests for each finding above.</code></pre>",
+  );
   expect(html).not.toMatch(/\*\*|`/);
 });
 
@@ -31,6 +35,8 @@ it("formats the pipeline schedule as six steps without copying instructions outs
   );
   expect(html.match(/<li>/g)).toHaveLength(6);
   expect(html).toContain("<strong>to your fork&#x27;s <code>main</code></strong>");
-  expect(html).toMatch(/<span>Extend [^<\n]+Do not commit or push\.<\/span>/);
+  expect(html).toMatch(
+    /<span>Extend [^<\n]+Run the XML check first so a bad feed fails fast\.[^<\n]+Do not commit or push\.<\/span>/,
+  );
   expect(html).not.toMatch(/\*\*|`/);
 });
