@@ -1,9 +1,13 @@
+import os
 import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypedDict
 
 import yaml
+
+SKIP = {".git", "node_modules", ".venv", "target", "dist"}
+REVIEW_TOOLS = {"read", "search", "request_agent_handoff"}
 
 
 class KitItem(TypedDict):
@@ -22,8 +26,36 @@ def nonempty(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def scoped(text: str) -> bool:
-    return nonempty(header(text).get("applyTo"))
+def repository_files(root: Path) -> list[str]:
+    files = []
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [name for name in dirs if name not in SKIP]
+        for name in names:
+            path = Path(folder) / name
+            if name not in SKIP and not path.is_symlink() and path.is_file():
+                files.append(path.relative_to(root).as_posix())
+    return files
+
+
+def scoped(text: str, files: list[str]) -> bool:
+    value = header(text).get("applyTo")
+    if not isinstance(value, str):
+        return False
+    for part in value.split(","):
+        pattern = part.strip().replace("\\", "/").removeprefix("./")
+        if not pattern or "{" in pattern:
+            continue
+        # Match names, not user-supplied filesystem paths. **/ may span zero folders.
+        regex = (
+            re.escape(pattern)
+            .replace(r"\*\*/", "(?:[^/]+/)*")
+            .replace(r"\*\*", ".*")
+            .replace(r"\*", "[^/]*")
+            .replace(r"\?", "[^/]")
+        )
+        if any(re.fullmatch(regex, name) for name in files):
+            return True
+    return False
 
 
 def skill(text: str) -> bool:
@@ -32,7 +64,15 @@ def skill(text: str) -> bool:
 
 
 def reviewer(text: str) -> bool:
-    return header(text).get("tools") in (["read", "search"], ["search", "read"])
+    tools = header(text).get("tools")
+    if isinstance(tools, str):
+        tools = [tool.strip() for tool in tools.split(",")]
+    return (
+        isinstance(tools, list)
+        and "read" in tools
+        and "search" in tools
+        and all(isinstance(tool, str) and tool in REVIEW_TOOLS for tool in tools)
+    )
 
 
 def workflow(text: str) -> bool:
@@ -49,34 +89,42 @@ def workflow(text: str) -> bool:
             script = step.get("run") if isinstance(step, dict) else None
             if not isinstance(script, str):
                 continue
-            for command in re.split(r"\n|&&", script):
-                line = command.strip()
+            joined = re.sub(r"\\[ \t]*\r?\n", " ", script)
+            joined = re.sub(r"(?m)(?:^|[ \t])#.*$", "", joined)
+            for command in re.split(r"\n|&&|;", joined):
+                line = " ".join(command.split())
+                line = re.sub(r"^npm --prefix(?:=| )\S+ ", "npm ", line)
+                line = re.sub(r"^python3? -m ", "", line)
+                maven = bool(re.match(r"(?:\.[/\\])?mvnw?(?:\.cmd)? ", line))
+                words = line.split()
                 test |= bool(
+                    re.match(r"(?:npm (?:run )?test|pytest)(?: |$)", line)
+                ) or (maven and "test" in words)
+                lint |= bool(
                     re.match(
-                        r"(?:(?:\./)?mvnw?\b.*\btest|npm (?:run )?test|(?:python3? -m )?pytest)\b",
-                        line,
+                        r"(?:npm run lint|ruff check|checkstyle:check)(?: |$)", line
                     )
-                )
-                lint |= bool(re.match(r"npm run lint\b", line))
+                ) or (maven and "checkstyle:check" in words)
                 schema |= bool(re.match(r"xmllint\b.*--schema\s+.*\.xsd\b", line))
     return test and lint and schema
 
 
-CHECKS: dict[str, Callable[[str], bool]] = {
-    ".github/copilot-instructions.md": nonempty,
-    ".github/instructions/java.instructions.md": scoped,
-    ".github/instructions/typescript.instructions.md": scoped,
-    ".github/skills/add-endpoint/SKILL.md": skill,
-    ".github/agents/cms-reviewer.agent.md": reviewer,
-    ".github/agents/test-writer.agent.md": nonempty,
-    ".github/workflows/ci.yml": workflow,
-}
-
-
 def inspect_kit(repository: Path) -> list[KitItem]:
     root = repository.resolve()
+    files = repository_files(root)
+    checks: dict[str, Callable[[str], bool]] = {
+        ".github/copilot-instructions.md": nonempty,
+        ".github/instructions/python.instructions.md": lambda text: scoped(text, files),
+        ".github/instructions/typescript.instructions.md": lambda text: scoped(
+            text, files
+        ),
+        ".github/skills/add-endpoint/SKILL.md": skill,
+        ".github/agents/cms-reviewer.agent.md": reviewer,
+        ".github/agents/test-writer.agent.md": nonempty,
+        ".github/workflows/ci.yml": workflow,
+    }
     result: list[KitItem] = []
-    for name, check in CHECKS.items():
+    for name, check in checks.items():
         file = root / name
         present = file.is_file() and file.resolve() == file
         try:

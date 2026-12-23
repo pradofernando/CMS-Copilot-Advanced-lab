@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { days, setupMessages, trackLabel } from "./hints";
+import { days, hintDetail, setupMessages, trackLabel } from "./hints";
 
 describe("setup panel", () => {
   it("keeps the two handouts' hints in teaching order", () => {
@@ -17,6 +17,8 @@ describe("setup panel", () => {
       "Approvals",
       "One big ask",
       "Budget",
+      "Pipeline · Extend the build",
+      "Pipeline · No check showing?",
       "Pipeline · Break it on purpose",
       "Make it required",
     ]);
@@ -36,5 +38,22 @@ describe("setup panel", () => {
     expect(trackLabel("python")).toBe("Python track");
     expect(trackLabel()).toBe("your track");
     expect(trackLabel("unknown")).toBe("your track");
+  });
+
+  it("chooses only the running track's detail and labels both when the track is unknown", () => {
+    const details = [...days[2].hints, ...days[3].hints].map((hint) => hint.detail);
+    const java = details.map((detail) => hintDetail(detail, "java")).join("\n");
+    const python = details.map((detail) => hintDetail(detail, "python")).join("\n");
+    expect(java).toContain("LoggerFactory");
+    expect(java).not.toMatch(/pytest|api-python/);
+    expect(python).toContain("logging.getLogger");
+    expect(python).toContain("api-python/**/*.py");
+    expect(python).not.toMatch(/JUnit|SLF4J|FeedSchemaTest/);
+    expect(python.match(/python -m pytest -q/g)).toHaveLength(4);
+    for (const detail of details) {
+      const both = hintDetail(detail, "unknown");
+      if (typeof detail === "string") expect(both).toBe(detail);
+      else expect(both).toBe(`Java: ${detail.java}\nPython: ${detail.python}`);
+    }
   });
 });

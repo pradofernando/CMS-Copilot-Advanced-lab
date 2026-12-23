@@ -12,7 +12,15 @@ const date = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-function Clock({ request, now }: { request: PriorAuthRequest; now: number }) {
+function Clock({
+  request,
+  now,
+  compact = false,
+}: {
+  request: PriorAuthRequest;
+  now: number;
+  compact?: boolean;
+}) {
   const { hours, percent, target } = turnaround(request, now);
   return (
     <span className="clock" title={`${targetLabel}: ${target}`}>
@@ -25,7 +33,7 @@ function Clock({ request, now }: { request: PriorAuthRequest; now: number }) {
       </span>
       <span>
         <b>{hours}h used</b>
-        <small>of {target}</small>
+        <small>of {compact && request.targetHours === 168 ? "7 days" : target}</small>
       </span>
     </span>
   );
@@ -186,12 +194,26 @@ function navigate(event: KeyboardEvent<HTMLButtonElement>) {
 export function Board() {
   const cases = useRead<PriorAuthRequest[]>("/api/prior-auths");
   const [id, setId] = useState<number | null>(null);
+  const movedCase = useRef<number | null>(null);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
   const requests = cases.data;
+
+  // The original button unmounts when the case changes lanes. Either the close or the refresh can finish first.
+  useLayoutEffect(() => {
+    if (id !== null || movedCase.current === null) return;
+    const card = document.querySelector<HTMLButtonElement>(
+      `[aria-labelledby="WITHDRAWN"] #case-${movedCase.current}`,
+    );
+    if (card) {
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "nearest", inline: "nearest" });
+      movedCase.current = null;
+    }
+  }, [id, requests]);
 
   return (
     <>
@@ -214,6 +236,7 @@ export function Board() {
                   {lane.map((request) => (
                     <button
                       key={request.id}
+                      id={`case-${request.id}`}
                       className="card"
                       onKeyDown={navigate}
                       onClick={() => setId(request.id)}
@@ -230,7 +253,7 @@ export function Board() {
                         )}
                       </span>
                       <strong>{request.serviceDescription}</strong>
-                      <Clock request={request} now={now} />
+                      <Clock request={request} now={now} compact />
                     </button>
                   ))}
                 </section>
@@ -239,7 +262,18 @@ export function Board() {
           </div>
         </>
       )}
-      {id !== null && <Drawer key={id} id={id} now={now} close={() => setId(null)} changed={cases.refresh} />}
+      {id !== null && (
+        <Drawer
+          key={id}
+          id={id}
+          now={now}
+          close={() => setId(null)}
+          changed={() => {
+            movedCase.current = id;
+            cases.refresh();
+          }}
+        />
+      )}
     </>
   );
 }

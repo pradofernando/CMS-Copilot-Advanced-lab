@@ -1,97 +1,72 @@
 import { useRead } from "./api";
-import { days, type Level } from "./lab/hints";
+import { Handout } from "./lab/Handout";
+import type { Level } from "./lab/hints";
 import { Icon, LoadStatus, PageTitle } from "./ui";
 
 type Item = { path: string; present: boolean; valid: boolean };
 type Step = { path: string; title: string; done: string; level: Level; time: string };
 
-const steps: Step[] = [
-  {
-    path: ".github/copilot-instructions.md",
-    title: "Repo-wide rules",
-    done: "Write the team’s rules for new code.",
-    level: 2,
-    time: "10:48",
-  },
-  {
-    path: ".github/instructions/java.instructions.md",
-    title: "Java rules",
-    done: "Include an applyTo pattern in the frontmatter.",
-    level: 2,
-    time: "10:58",
-  },
-  {
-    path: ".github/instructions/typescript.instructions.md",
-    title: "TypeScript rules",
-    done: "Include an applyTo pattern in the frontmatter.",
-    level: 2,
-    time: "10:58",
-  },
-  {
-    path: ".github/skills/add-endpoint/SKILL.md",
-    title: "Add-endpoint skill",
-    done: "Use the name add-endpoint and a description.",
-    level: 2,
-    time: "11:08",
-  },
-  {
-    path: ".github/agents/cms-reviewer.agent.md",
-    title: "CMS Reviewer",
-    done: "List only read and search as tools.",
-    level: 3,
-    time: "9:45",
-  },
-  {
-    path: ".github/agents/test-writer.agent.md",
-    title: "Test Writer",
-    done: "Write the test writer’s instructions.",
-    level: 3,
-    time: "9:52",
-  },
-  {
-    path: ".github/workflows/ci.yml",
-    title: "Pipeline checks",
-    done: "Run tests, npm run lint and xmllint with the schema.",
-    level: 3,
-    time: "10:40",
-  },
-];
-
-const handouts = import.meta.glob<string>("../../labs/level*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-function Handout({ step }: { step: Step }) {
-  const path = days[step.level].path;
-  const source = handouts[`../../${path}`];
-  const part = source?.split(/^#{2,3} /m).find((block) => block.startsWith(`${step.time} `));
-  const [heading, ...body] = part?.trim().split("\n") ?? [];
-  return (
-    <article className="handout">
-      <a className="text-button" href="#kit">
-        <Icon name="back" />
-        Kit tracker
-      </a>
-      <p>
-        Level {step.level} · <code>{path}</code>
-      </p>
-      <h1>{heading ?? step.title}</h1>
-      {part ? (
-        <pre className="sheet">{body.join("\n").trim()}</pre>
-      ) : (
-        <p role="alert">Section unavailable. Open the handout at {step.time} in VS Code.</p>
-      )}
-    </article>
-  );
+function stepsFor(python: boolean): Step[] {
+  return [
+    {
+      path: ".github/copilot-instructions.md",
+      title: "Repo-wide rules",
+      done: "Write the team’s rules for new code.",
+      level: 2,
+      time: "10:48",
+    },
+    {
+      path: `.github/instructions/${python ? "python" : "java"}.instructions.md`,
+      title: python ? "Python rules" : "Java rules",
+      done: "Use an applyTo pattern that matches a real file in your track.",
+      level: 2,
+      time: "10:58",
+    },
+    {
+      path: ".github/instructions/typescript.instructions.md",
+      title: "TypeScript rules",
+      done: "At least one comma-separated applyTo pattern must match a real source file.",
+      level: 2,
+      time: "10:58",
+    },
+    {
+      path: ".github/skills/add-endpoint/SKILL.md",
+      title: "Add-endpoint skill",
+      done: "Use the name add-endpoint and a description.",
+      level: 2,
+      time: "11:08",
+    },
+    {
+      path: ".github/agents/cms-reviewer.agent.md",
+      title: "CMS Reviewer",
+      done: "Use read and search, optionally request_agent_handoff. Use a list or comma-separated string.",
+      level: 3,
+      time: "9:45",
+    },
+    {
+      path: ".github/agents/test-writer.agent.md",
+      title: "Test Writer",
+      done: "Write the test writer’s instructions.",
+      level: 3,
+      time: "9:52",
+    },
+    {
+      path: ".github/workflows/ci.yml",
+      title: "Pipeline checks",
+      done: "Run tests, lint (npm run lint, checkstyle:check or ruff check) and xmllint --schema.",
+      level: 3,
+      time: "10:40",
+    },
+  ];
 }
 
 export function Kit({ section }: { section: string | undefined }) {
   const result = useRead<Item[]>("/api/lab/kit");
-  const selected = steps.find((step) => `${step.level}-${step.time}` === section);
-  if (selected) return <Handout step={selected} />;
   const items = result.data;
+  const python = items?.some((item) => item.path === ".github/instructions/python.instructions.md") ?? false;
+  const steps = stepsFor(python);
+  const selected = steps.find((step) => `${step.level}-${step.time}` === section);
+  if (selected) return <Handout step={selected} track={items ? (python ? "Python" : "Java") : undefined} />;
   const count = items?.filter((item) => item.valid).length ?? 0;
   return (
     <>

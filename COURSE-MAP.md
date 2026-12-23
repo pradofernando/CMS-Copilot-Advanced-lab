@@ -16,11 +16,16 @@ Two virtual mornings, **9:00 AM-12:00 PM Eastern Time (ET)** each.
 | 10:10 | | Break |
 | 10:15 | Agent skills | |
 | 10:20 | | Advanced agent mode |
-| 10:40 | | Pipeline: extend the build, require a check, break and fix |
-| 10:45 | Lab: build a team starter kit | |
+| 10:40 | | Pipeline: prepare your fork and check Actions access |
+| 10:45 | Lab: build a team starter kit | See what build-only misses (`-DskipTests`) |
 | 10:48 | Step 1: repo-wide rules | |
-| 10:58 | Step 2: rules by file type | |
+| 10:50 | | Extend `ci.yml`, publish to your fork (`git push -u origin HEAD`) and open a pull request to its `main` |
+| 10:58 | Step 2: Java or Python rules, plus TypeScript | |
+| 11:00 | | Change `PENDED` to `PENDNG` on line 14 and check locally |
+| 11:05 | | Require the `ci` check on your fork's default branch |
 | 11:08 | Step 3: add-endpoint skill | |
+| 11:10 | | Publish the typo, see the block, restore `PENDED` and publish again (`git push -u origin HEAD` each time) |
+| 11:15 | | Who decides whether to merge? |
 | 11:16 | Step 4: verify in a fresh chat | |
 | 11:20 | | GitHub.com after migration |
 | 11:25 | Show-and-tell | Questions and answers |

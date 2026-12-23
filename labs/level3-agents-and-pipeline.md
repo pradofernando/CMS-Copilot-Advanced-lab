@@ -62,28 +62,44 @@ fix. Do not edit the files you review or run commands.`
 finding. It should explain a fix without applying it. Check the actual tools
 available and confirm no edits appeared. Kit tracker shows the reviewer done.
 
-**Stuck?** The frontmatter line is `tools: ['read', 'search']`. Check that you
-selected the new workspace agent, not the default coding agent.
+**Stuck?** Start with `tools: ['read', 'search']`. Kit tracker also accepts a
+comma-separated string. The only optional extra is `request_agent_handoff`.
+Select the new workspace agent, not the default coding agent.
 
 ### 9:52 - Step 2: Test Writer and handoff
 
 **Prompt:** Switch to the coding agent. `Create .github/agents/test-writer.agent.md,
 named Test Writer. Allow reading, searching, editing tests and running approved
-test commands. Never change production code. Offer a handoff from CMS Reviewer
-to Test Writer with the prompt "Write tests for each finding above." Do not add
-tools to the reviewer.`
+test commands. Never change production code.`
 
-**Done when:** Both agents are selectable. The handoff is a deliberate user
-choice, not automatic execution. The reviewer still has only two tools.
+Add this block to **CMS Reviewer's frontmatter**, between the `---` lines:
 
-**Stuck?** Handoff support varies by VS Code version and chat environment. If a
-handoff button isn't available, select Test Writer manually and pass along the
-review. Keep the same review scope. Do not enable extra tools to get a button.
+```yaml
+handoffs:
+  - label: Write tests for these findings
+    agent: Test Writer
+    prompt: Write tests for each finding above.
+```
+
+In Copilot sessions the button needs the experimental User setting
+`chat.agentHost.handoffs.enabled`. Turn it on only if your team allows it, then
+start a new chat. No button? Select Test Writer and send the same prompt.
+
+**Done when:** Both agents are selectable. You choose whether to hand off.
+The reviewer still cannot edit files or run commands.
+
+**Stuck?** Check the indentation and the exact name `Test Writer`. If switching
+manually, include the review findings with the prompt.
 
 ### 10:00 - Step 3: review, hand off, test
 
-**Prompt:** In CMS Reviewer: `Review only ___ against docs/review-checklist.md.
-For each finding give the file, line, impact and fix. Don't edit anything.`
+**Prompt:** In CMS Reviewer, choose your track.
+
+- **Java:** `Review only api/src/main/java/training/cms/LegacyController.java against docs/review-checklist.md.
+  For each finding give the file, line, impact and fix. Don't edit anything.`
+- **Python:** `Review only the /priorAuth and /prior-auth lookups in api-python/main.py against docs/review-checklist.md.
+  For each finding give the file, line, impact and fix. Don't edit anything.`
+
 Then choose the handoff or select Test Writer and send:
 `Write tests for each finding above.`
 
@@ -119,8 +135,9 @@ Select **Check files**. The tracker checks structure, not agent behavior.
 plan, slice, build and test, review. For each, give the input, stop condition
 and approval needed. No edits or commands.`
 
-- **Approvals:** before approving, say what the command reads, changes and contacts.
-  Approve an exact command such as `mvn test`, never "all commands".
+- **Approvals:** say what the command reads, changes and contacts. Approve only
+  the exact command: `.\mvnw.cmd -B test` on Windows or `./mvnw -B test` on
+  macOS/Linux in `api`, or `python -m pytest -q` in `api-python`. Never approve "all commands".
 - **Guardrails and hooks:** instructions guide; tool limits restrict; a hook can
   run code at a defined event. Review any hook like a script. The instructor can
   demonstrate `scripts/format.sh` or `scripts/format.ps1` on a saved branch.
@@ -139,7 +156,7 @@ today's pipeline exercise.
 
 ## 10:40 - Pipeline: extend, require, break and fix (until 11:20)
 
-**Prompt:** `Extend .github/workflows/ci.yml. Keep the ci job, runner selection
+**Prompt:** At 10:50, send `Extend .github/workflows/ci.yml. Keep the ci job, runner selection
 and pull requests to main. Add Java and Python tests, web tests and lint, and
 xmllint validation against the vendor schema. Explain each change before editing.
 Do not commit or push.`
@@ -147,30 +164,37 @@ Do not commit or push.`
 Forks have Actions disabled until you enable them on the **Actions** tab. Check
 policy first. GitHub Enterprise Server (GHES) needs an administrator-approved
 self-hosted Linux runner. Set the repository variable `CI_RUNNER` to its label.
+The pinned action versions need GitHub Connect or a synced copy on GHES.
 Use only trusted code on that runner. If you cannot run Actions or change rules,
 follow the instructor's demo and use the local checks below.
 
-1. **10:40 - Extend continuous integration (CI).** Work on a new branch in
-   your fork. Keep the build. Add `./mvnw -B test checkstyle:check` in `api`,
-   `python -m pytest -q` in `api-python`, and `npm test` plus `npm run lint`
-   in `web`. At the root validate Extensible Markup Language (XML) against its
-   XML Schema Definition (XSD):
+1. **10:45 - See what build-only misses.** Open `.github/workflows/ci.yml` on a
+   practice branch in your fork. The continuous integration (CI) job uses
+   `-DskipTests`. It can package the app without testing behavior, linting the code
+   or validating the feed.
+2. **10:50 - Extend ci.yml and open a pull request.** Send the prompt above.
+   Keep the build. On the Linux runner, add `./mvnw -B test checkstyle:check` in
+   `api`, `python -m pytest -q` in `api-python`, and `npm test` plus `npm run lint`
+   in `web`. At the root validate Extensible Markup Language (XML) against its XML
+   Schema Definition (XSD):
    `xmllint --noout --schema feeds/schema/vendor-export.xsd feeds/vendor-export.xml`.
    Use `libxml2-utils` on a hosted Ubuntu runner if needed. Ask the administrator
-   for `xmllint` on a managed runner.
-2. **10:50 - Run once.** Review the changes, commit and push your own branch to
-   `origin` if allowed. Open a pull request (PR) **to your fork's `main`**, not
+   for `xmllint` on a managed runner. Review and commit the changes. Confirm
+   `origin` is your fork. If allowed, push with `git push -u origin HEAD`.
+   Open a pull request (PR) **to your fork's `main`**, not
    to the classroom repository. Wait for `ci` to pass. Kit tracker should show 7 of 7.
-3. **10:55 - Make it required.** On your fork, go to **Settings > Rules > Rulesets**.
+3. **11:00 - Break the feed locally.** In `feeds/vendor-export.xml`, change only
+   `authStatus` on line **14** from `PENDED` to `PENDNG`. Save, select **Recheck feed**
+   and run the local checks below. Expect FAIL at line 14. Keep the typo local for now.
+4. **11:05 - Make ci required.** On your fork, go to **Settings > Rules > Rulesets**.
    Create a branch ruleset, target the default branch, require status checks,
    add the check named `ci`, set enforcement to **Active** and save. Do not change
    another repository. You need permission and a recent run to select the check.
-4. **11:00 - Block the merge.** In `feeds/vendor-export.xml`, change only the
-   `authStatus` value on line **14** from `PENDED` to `PENDNG`. Save and recheck
-   the feed. Run the local schema test. Commit and push the typo on the same PR
-   branch if allowed. See the failing check and blocked merge. Do not bypass it.
-5. **11:10 - Fix it.** Restore `PENDED`, recheck locally, then commit and push
-   the fix on that branch. Watch `ci` turn green. No merge is needed.
+5. **11:10 - Block the merge, then fix it.** Commit the typo on the same PR branch
+   and, if allowed, push with `git push -u origin HEAD`. See `ci` fail and block
+   merging. Do not bypass it. Restore `PENDED`, save, recheck locally, then commit
+   the fix and push again with `git push -u origin HEAD`. Watch `ci` turn green.
+   No merge is needed.
 6. **11:15 - Who decides?** The team proposes checks, maintainers decide what
    is required, administrators govern runner and policy access, and an authorized
    person decides whether to merge. A green check is evidence, not approval.
@@ -179,11 +203,12 @@ follow the instructor's demo and use the local checks below.
 runs from a check that blocks merging. If remote checks are unavailable, show the
 two local results and identify the unverified rule.
 
-**Stuck?** In `api`, use `.\mvnw.cmd "-Dtest=FeedSchemaTest" test` on Windows
-or `./mvnw -Dtest=FeedSchemaTest test` on macOS/Linux. No local `xmllint` is
-required. On Python use the root virtual environment's `python -m pytest -q`
-in `api-python` and recheck Feed inspector. Run `npm test`, `npm run lint` and
-`npm run build` in `web`. Check the PR base, Actions tab and exact job name.
+**Stuck?** In `api`, use `.\mvnw.cmd -B test` on Windows or `./mvnw -B test`
+on macOS/Linux. This includes `FeedSchemaTest`. No local `xmllint` is required.
+In `api-python`, use the root virtual environment's `python -m pytest -q`.
+Run the **full suite**: `tests/test_feed.py` alone uses test copies and can pass
+when the real file is broken. Recheck Feed inspector. Run `npm test`, `npm run lint`
+and `npm run build` in `web`. Check the PR base, Actions tab and exact job name.
 
 ## 11:20 - GitHub.com after migration
 

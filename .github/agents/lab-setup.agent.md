@@ -35,8 +35,9 @@ Never commit, push, reset, stash, overwrite work or change global settings for t
 
 ## Set me up for Level 3.
 
-1. Check the Level 2 files: `.github/copilot-instructions.md`, Java and TypeScript
-   rules under `.github/instructions/`, and `.github/skills/add-endpoint/SKILL.md`.
+1. Check the Level 2 files: `.github/copilot-instructions.md`, `.github/skills/add-endpoint/SKILL.md`
+   and the rules under `.github/instructions/`. Both tracks need `typescript.instructions.md`.
+   Check `java.instructions.md` for Java or `python.instructions.md` for Python, not both.
    Check for a working withdraw route and its tests on the chosen track. If ready,
    stay on the current branch and use the setup checks and startup above.
 2. If incomplete, explain: forks normally copy only `main`, so the instructor's
@@ -44,14 +45,15 @@ Never commit, push, reset, stash, overwrite work or change global settings for t
    attendee to save files and commit their own work on their own branch. Wait for
    confirmation. Check `git status --short --branch`; stop if the tree isn't clean.
    If this is a ZIP, use the separate Level 3 ZIP fallback in the README instead.
-3. Ask for the instructor's verified, credential-free repository clone URL. Check
-   remote names with `git remote`. If absent, run `git remote add upstream COURSE-URL`
-   with the verified URL substituted. If present, confirm it points to the instructor
-   without printing it. Never replace a remote. Run `git fetch upstream`.
+3. Check remote names with `git remote`. If `upstream` is absent, run
+   `git remote add upstream https://github.com/pradofernando/cms-copilot-advanced-lab.git`.
+   If present, verify it points to that repository without printing its URL. Stop
+   on a mismatch. Never replace a remote. Run `git fetch upstream`.
 4. Confirm `upstream/level2-complete` exists. Explain and run
-   `git switch -c my-level3 upstream/level2-complete`. If `my-level3` already exists,
-   offer to switch to it instead; do not recreate it. Stop on conflicts. Point out
-   that any later publishing is the attendee's choice, to **origin**, not upstream.
+   `git switch --no-track -c my-level3 upstream/level2-complete`. This avoids tracking
+   the instructor's branch. If `my-level3` already exists, offer to switch to it
+   instead; do not recreate it. Stop on conflicts. Any later publishing is the
+   attendee's choice, to **origin**, not upstream. Never push for them.
 5. Repeat the Level 2 setup checks on that branch, then verify four Level 2 checks
    in Kit tracker. Never add the Level 3 answers.
 
