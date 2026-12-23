@@ -40,6 +40,25 @@ class PriorAuthRepository {
             .findFirst();
     }
 
+    boolean withdrawIfOpen(long id) {
+        int updated = jdbc.update(
+            """
+            UPDATE prior_auth_requests SET status = 'WITHDRAWN'
+            WHERE id = ? AND status IN ('SUBMITTED', 'IN_REVIEW', 'PENDED')
+            """,
+            id
+        );
+        if (updated == 0) {
+            return false;
+        }
+        jdbc.update(
+            "INSERT INTO status_events (request_id, status, occurred_at) VALUES (?, 'WITHDRAWN', ?)",
+            id,
+            origin.until(Instant.now(), ChronoUnit.SECONDS)
+        );
+        return true;
+    }
+
     private List<PriorAuthRequest> readCases(ResultSet rows) throws SQLException {
         List<PriorAuthRequest> requests = new ArrayList<>();
         while (rows.next()) {

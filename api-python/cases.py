@@ -11,6 +11,10 @@ class NotFound(Exception):
     pass
 
 
+class WithdrawalConflict(Exception):
+    pass
+
+
 class StatusEvent(TypedDict):
     status: str
     occurredAt: str
@@ -90,3 +94,23 @@ class CaseStore:
         if not cases:
             raise NotFound(f"Request {request_id} not found")
         return cases[0]
+
+    def withdraw(self, request_id: int) -> PriorAuthRequest:
+        with self.db:
+            updated = self.db.execute(
+                """UPDATE prior_auth_requests SET status = 'WITHDRAWN'
+                   WHERE id = ? AND status IN ('SUBMITTED', 'IN_REVIEW', 'PENDED')""",
+                (request_id,),
+            )
+            if not updated.rowcount:
+                self.get(request_id)
+                raise WithdrawalConflict(f"Request {request_id} cannot be withdrawn")
+            seconds = int((datetime.now(UTC) - self.origin).total_seconds())
+            self.db.execute(
+                """INSERT INTO status_events (request_id, status, occurred_at)
+                   VALUES (?, 'WITHDRAWN', ?)""",
+                (request_id, seconds),
+            )
+            request = self.get(request_id)
+        log.info("Withdrew a prior authorization request")
+        return request

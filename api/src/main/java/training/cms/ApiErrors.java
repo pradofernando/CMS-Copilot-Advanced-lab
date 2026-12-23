@@ -15,4 +15,10 @@ class ApiErrors {
     ApiError notFound(NotFoundException error) {
         return new ApiError("NOT_FOUND", error.getMessage());
     }
+
+    @ExceptionHandler(WithdrawalConflict.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    ApiError conflict(WithdrawalConflict error) {
+        return new ApiError("CONFLICT", error.getMessage());
+    }
 }
