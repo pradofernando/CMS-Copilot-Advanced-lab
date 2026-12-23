@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 const paths = {
   home: "M3 10 12 3l9 7v10H15v-6H9v6H3z",
   board: "M3 4h5v16H3zM11 4h4v10h-4zM18 4h3v13h-3z",
@@ -38,6 +40,55 @@ export function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: num
     >
       <path d={paths[name]} />
     </svg>
+  );
+}
+
+export function CopyLine({
+  intro,
+  prompt,
+  label = "shared prompt",
+}: {
+  intro?: string;
+  prompt: string;
+  label?: string;
+}) {
+  const target = useRef<HTMLSpanElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy() {
+    window.clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setFeedback("✓ Copied");
+      timer.current = window.setTimeout(() => setFeedback(""), 2000);
+    } catch {
+      const selection = window.getSelection();
+      if (target.current && selection) {
+        const range = document.createRange();
+        range.selectNodeContents(target.current);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      setFeedback("Select and copy");
+    }
+  }
+
+  return (
+    <div className={`copy-line ${intro ? "" : "shared"}`}>
+      <p>
+        {intro && <>{intro} </>}
+        <span ref={target}>{prompt}</span>
+      </p>
+      <button className="outline" onClick={copy} aria-label={`Copy ${intro ? prompt : label}`}>
+        {!feedback && <Icon name="copy" size={16} />}
+        {feedback || "Copy"}
+      </button>
+      <span className="sr-only" role="status">
+        {feedback}
+      </span>
+    </div>
   );
 }
 

@@ -7,7 +7,7 @@ describe("Withdraw", () => {
   it.each([404, 405])("guides learners only for an unbuilt route (%i)", async (status) => {
     const post = vi.fn().mockResolvedValue(new Response(null, { status }));
     vi.stubGlobal("fetch", post);
-    expect(await withdraw(3)).toBe("Not built yet - Level 2, Lab step 4");
+    expect(await withdraw(3)).toBe("Not built yet (Level 2, step 4). Already built it? Restart your API.");
     expect(post).toHaveBeenCalledWith("/api/prior-auths/3/withdraw", { method: "POST" });
   });
 

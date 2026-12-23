@@ -31,15 +31,16 @@ write a test, run it" is a procedure. "Review only" is a role.
 
 ## 9:35 - Custom instructions in depth
 
-**Prompt:** `Read api/AGENTS.md and compare three ways this application logs and
+**Prompt:** `Read the AGENTS.md in my track's folder (api for Java, api-python for Python).
+Compare three ways this application logs and
 handles missing requests. Cite files and lines. Propose one rule per decision for
 new code. Do not edit or normalize the old examples.`
 
 Follow the instructor through these choices:
 
 1. **Repository-wide:** put shared decisions in `.github/copilot-instructions.md`.
-   Name a working example, not just "follow best practices." `api/AGENTS.md` is a
-   folder map and command card. Leave it that way; do not put conflicting rules there.
+   Name a working example, not just "follow best practices." Each track's `AGENTS.md`
+   is a folder map and command card. Leave it that way; don't put conflicting rules there.
 2. **File-specific:** an `.instructions.md` file starts with a block between `---`
    lines called frontmatter. Its `applyTo` describes file paths from the root.
    Match a real source file, not a directory name alone.
@@ -123,19 +124,22 @@ language rules out of the shared file.
 
 ### 10:58 - Step 2: rules by file type
 
-**Prompt:** `Create .github/instructions/java.instructions.md and
-.github/instructions/typescript.instructions.md. Start each with frontmatter and
-an applyTo pattern matching actual files. Choose focused logging and test rules
-for Java and type safety and keyboard behavior for the web. Show me a matching
-file for each. Change nothing else.`
+**Prompt:** Choose the line for your track.
 
-**Done when:** Both files have a nonempty `applyTo` and the tracker shows three
-items done. In a new chat with a matching file open, check References and ask for
-one example without editing. Both tracks build these two shared team files.
+- **Java:** `Create .github/instructions/java.instructions.md and .github/instructions/typescript.instructions.md.
+  Include applyTo in each header. Cover Java logging and tests, and web type safety and keyboard access.
+  Show one matching file per rule. Change nothing else.`
+- **Python:** `Create .github/instructions/python.instructions.md and .github/instructions/typescript.instructions.md.
+  Include applyTo in each header. Cover Python logging and tests, and web type safety and keyboard access.
+  Show one matching file per rule. Change nothing else.`
 
-**Stuck?** Try `applyTo: 'api/**/*.java'` or
-`applyTo: 'web/src/**/*.ts,web/src/**/*.tsx'` between `---` lines. If instructions
-disagree, remove the duplicate and retest in a fresh chat.
+**Done when:** Both rules match real files and Kit tracker shows three items done.
+Open a matching file in a new chat, ask for an example without editing and check References.
+
+**Stuck?** Put the quoted patterns between `---` lines. Use `applyTo: 'api/**/*.java'`
+for Java or `applyTo: 'api-python/**/*.py'` for Python. Both tracks use
+`applyTo: 'web/src/**/*.ts,web/src/**/*.tsx'` for TypeScript. If instructions disagree,
+remove the duplicate and retest in a fresh chat.
 
 ### 11:08 - Step 3: the add-endpoint skill
 
@@ -153,10 +157,12 @@ and the two `---` lines. Check that the description is not empty.
 
 ### 11:16 - Step 4: verify in a fresh chat
 
-**Prompt:** In a new coding chat, without naming the skill, send:
-`Implement backlog/PA-07-withdraw-request.md for my chosen track only. Follow
-our team kit, add and run tests, and show which instructions you used. Do not
-rewrite older endpoints or the web app.` Say which track you chose.
+**Prompt:** In a new coding chat, send just the line for your track.
+
+- **Java:** `Build backlog/PA-07-withdraw-request.md on the Java track. Do not change the web app or older endpoints.`
+- **Python:** `Build backlog/PA-07-withdraw-request.md on the Python track. Do not change the web app or older endpoints.`
+
+Don't mention logging, errors or tests. You're checking that your files handle those.
 
 **Done when:** `POST /api/prior-auths/{id}/withdraw` checks allowed states,
 records history and returns 404 or 409 when appropriate. Check the diff and
@@ -164,7 +170,7 @@ test output. Java uses SLF4J without member data, `NotFoundException` and JUnit 
 Python uses `logging`, `NotFound` and pytest. Restart the API. Withdraw PA-001:
 the card moves into a new lane and the drawer includes a new event.
 
-**Stuck?** Run `mvn -q test` in `api` (or `.\mvnw.cmd -q test` / `./mvnw -q test`).
+**Stuck?** In `api`, run `.\mvnw.cmd -B test` on Windows or `./mvnw -B test` on macOS/Linux.
 For Python use the root virtual environment's `python -m pytest -q` in `api-python`.
 If the button still shows the hint, check the running track, restart it and
 compare the method and path. Do not fake the state in the browser.
@@ -185,9 +191,9 @@ to ___ but it ___. Which customization file should have applied? Don't edit anyt
 **Prompt:** `Suggest one narrow rule for feeds/**/*.xml and a safe check for
 a proposed field. Do not change the original export.`
 
-**Done when:** You know how to try the XML stretch on a separate branch, run
-`FeedSchemaTest` or the Python feed tests, and check Feed inspector. Save your
-work for tomorrow. Close at noon.
+**Done when:** Try the XML stretch on a separate branch. Run the Java tests
+(including `FeedSchemaTest`) or the full Python suite (`python -m pytest -q` in
+`api-python`). Check Feed inspector. Save your work for tomorrow. Close at noon.
 
 **Stuck?** See [Fell behind](../README.md#fell-behind). At 9:00 tomorrow, ask
 Lab Setup: `Set me up for Level 3.`

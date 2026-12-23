@@ -15,8 +15,8 @@
 .lanes {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(196px, 1fr);
-  gap: 14px;
+  grid-auto-columns: minmax(146px, 1fr);
+  gap: 10px;
   padding: 7px;
   margin: -7px;
   overflow-x: auto;
@@ -33,6 +33,7 @@
 .lane h2 {
   border-top: 2px solid var(--control);
   padding: 13px 1px 0;
+  flex-wrap: wrap;
 }
 .lane h2 span,
 .parsed h2 span {
@@ -49,7 +50,9 @@
   border-radius: 13px;
   width: 100%;
   margin-bottom: 13px;
-  padding: 16px;
+  padding: 12px;
+  scroll-margin: 7px;
+  overflow-wrap: anywhere;
   position: relative;
   transition:
     transform 0.18s,
@@ -69,12 +72,14 @@
 }
 .case-meta {
   justify-content: space-between;
-  font-size: 0.84rem;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 0.8rem;
   font-weight: 550;
   color: var(--muted);
 }
 .case-meta code {
-  font-size: 0.83rem;
+  font-size: 0.78rem;
   letter-spacing: 0.03em;
 }
 .case-meta span {
@@ -91,8 +96,14 @@
   gap: 12px;
 }
 .card .clock {
+  gap: 8px;
   padding-top: 13px;
   border-top: 1px dashed var(--line);
+}
+.card .dial {
+  height: 44px;
+  width: 44px;
+  font-size: 0.75rem;
 }
 .clock b,
 .clock small {
@@ -463,18 +474,44 @@ progress::-moz-progress-bar {
   text-decoration: none;
   min-height: 36px;
 }
-.handout p {
+.handout > p {
   margin: 20px 0 10px;
 }
 .handout h1 {
   font-size: clamp(1.6rem, 3.1vw, 2.35rem);
 }
-.handout pre {
+.handout-body {
   margin-top: 22px;
   padding: var(--pad);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.75;
+  line-height: 1.65;
+}
+.handout-body > * + *,
+.handout-body li + li {
+  margin-top: 16px;
+}
+.handout-body strong {
+  color: var(--ink);
+}
+.handout-body :is(ol, ul) {
+  padding-left: 1.4rem;
+}
+.handout-body li::marker {
+  color: var(--accent);
+}
+.handout-body :is(pre, .handout-prompt) {
+  background: var(--inset);
+  padding: 16px;
+  border-radius: 10px;
+}
+.handout-body pre {
+  white-space: pre-wrap;
+}
+.handout-prompt .copy-line p span {
+  color: var(--ink);
+}
+.handout-prompt strong {
+  color: var(--accent);
 }
 
 @media (max-width: 1040px) {

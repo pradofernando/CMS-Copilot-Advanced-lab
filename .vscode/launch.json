@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Prior Authorization Tracker",
+      "request": "launch",
+      "mainClass": "training.cms.LabApplication",
+      "projectName": "prior-authorization-tracker",
+      "cwd": "${workspaceFolder}/api"
+    }
+  ]
+}

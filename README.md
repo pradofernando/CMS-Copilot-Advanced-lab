@@ -87,6 +87,9 @@ cd api
 ```
 
 Check [Java track](http://127.0.0.1:8080/api/lab/info) for `{"track":"java"}`.
+Instead of the `spring-boot:run` command, you can select **Prior Authorization
+Tracker** in VS Code's **Run and Debug** view and press Run. The [launch
+configuration](.vscode/launch.json) starts Java in `api` so the shared migrations load.
 One test deliberately calls a legacy route that logs a 500 error. Check the final
 test count and `BUILD SUCCESS`. For the style check, use `.\mvnw.cmd -B checkstyle:check`
 or `./mvnw -B checkstyle:check` in `api`.
@@ -116,6 +119,9 @@ cd api-python
 Check [Python track](http://127.0.0.1:8000/api/lab/info) for `{"track":"python"}`.
 On later runs, reuse the virtual environment. Both tracks read the same four
 [migrations](db/migrations), using H2 or SQLite in memory.
+For the feed demo, always run the **full** `python -m pytest -q` suite from
+`api-python` using the virtual environment. The tests in `tests/test_feed.py`
+use copies, so that file alone can pass with a broken vendor export.
 
 ### Terminal 2 - web, either track
 
@@ -135,11 +141,33 @@ sends `/api` requests. Set it again if you switch tracks.
 | Java (default) | `$env:LAB_API_PORT='8080'; npm run dev` | `LAB_API_PORT=8080 npm run dev` |
 | Python | `$env:LAB_API_PORT='8000'; npm run dev` | `LAB_API_PORT=8000 npm run dev` |
 
-Open [Case desk](http://127.0.0.1:5173/). Check the track label on Home. Use
-**Tab**, the arrow keys and **Enter** to explore the board; **Escape** closes the
-drawer. Initially **Withdraw** says **Not built yet - Level 2, Lab step 4**.
+Open [Case desk](http://127.0.0.1:5173/). Home shows **Checking your setup**, then
+**You're set up** with your track. If it says **Start your API**, check Terminal 1
+and the proxy port, then select **retry**. Feed inspector should say **PASS**.
+
+Use **Tab**, the arrow keys and **Enter** to explore the board; **Escape** closes
+the drawer. Initially **Withdraw** says **Not built yet (Level 2, step 4). Already built it? Restart your API.**
+After you implement withdrawal, close the drawer to focus the card in its new lane.
+Cards say "of 7 days" for standard cases; the drawer and tooltip spell out "7 calendar days".
+
 Kit tracker starts at **0 of 7**: six files are absent and the build-only workflow
-doesn't have the required checks yet. Feed inspector should say **PASS**.
+doesn't have the required checks yet. Use **Handout** beside an item and **Copy**
+for a single-line prompt. Save your work, then select **Check files**.
+
+| Level 2 track | API rule in `.github/instructions/` | Both tracks |
+| --- | --- | --- |
+| Java | `java.instructions.md` with `applyTo: 'api/**/*.java'` | `typescript.instructions.md` |
+| Python | `python.instructions.md` with `applyTo: 'api-python/**/*.py'` | `typescript.instructions.md` |
+
+Use `applyTo: 'web/src/**/*.ts,web/src/**/*.tsx'` for TypeScript. Each rules file
+must match at least one real file. With the repo rules and `add-endpoint` skill,
+that's **4 of 7**. You don't need the other track's API rule.
+
+Day 2 adds two agents and the pipeline. For a handoff button, enable the experimental
+User setting `chat.agentHost.handoffs.enabled` only if allowed, then start a new chat.
+Otherwise select Test Writer manually. On GitHub Enterprise Server, the pipeline
+needs an approved self-hosted runner and GitHub Connect or a synced copy of the
+pinned action versions. Use the local checks if you can't run Actions.
 
 Stop the servers with Ctrl+C in their terminals. Restart the API after code or
 migration edits. After changing a lab file, use **Check files** or **Recheck feed**;
@@ -155,28 +183,32 @@ up for Level 3.** Stay on your own work if your Level 2 kit and withdrawal are r
 
 To start Day 2 from the reference branch, first stop both servers. Commit your own
 changes on your own branch and check `git status` is clean. Forks normally copy
-only `main`. Replace `COURSE-URL` with the instructor's clone address, **not** your
-fork. Add `upstream` only once. If it already exists, verify it before fetching.
+only `main`. Add `upstream` only once. If it already points to the instructor's
+repository below, skip the first command. If it points elsewhere, stop and check.
 
 ```text
-git remote add upstream COURSE-URL
+git remote add upstream https://github.com/pradofernando/cms-copilot-advanced-lab.git
 git fetch upstream
-git switch -c my-level3 upstream/level2-complete
+git switch --no-track -c my-level3 upstream/level2-complete
 ```
 
-If `my-level3` already exists, switch to it instead of overwriting it. Restart
-both terminals on that branch. Publish only to your own `origin` if the instructor
-asks. For a ZIP, save your work, select `level2-complete` on the instructor's page
+`--no-track` keeps the new branch from tracking the instructor's branch. If
+`my-level3` already exists, use `git switch my-level3` instead of overwriting it.
+Restart both terminals on that branch. When the lab calls for publishing, confirm
+`origin` is your fork and run `git push -u origin HEAD` yourself.
+
+For a ZIP, save your work, select `level2-complete` on the instructor's page
 and download a **second** ZIP. Open it in a separate folder and repeat setup.
 
 ## Where to look
 
-- [Java map and commands](api/AGENTS.md) · [Python tests](api-python/tests)
+- [Java map and commands](api/AGENTS.md) · [Python map and commands](api-python/AGENTS.md)
 - `GET /api/prior-auths`, `GET /api/prior-auths/{id}` and `GET /api/prior-auths/{id}/history`
 - `GET /api/feed/summary` parses the [only XML data file](feeds/vendor-export.xml)
   against its [schema](feeds/schema/vendor-export.xsd). The Maven POM is build metadata.
-- `GET /api/lab/kit` checks seven fixed paths, never paths supplied by a browser.
-  It reports basic file checks, not whether Copilot followed a rule.
+- `GET /api/lab/kit` reads seven fixed paths, never paths supplied by a browser.
+  For `applyTo`, it compares relative filenames, skipping `.git`, `node_modules`,
+  `.venv`, `target` and `dist`. It cannot tell whether Copilot followed a rule.
 - [Withdraw request](backlog/PA-07-withdraw-request.md) · [Decision reasons](backlog/PA-12-decision-reasons.md)
 - Optional formatting demo after `npm ci`: run `.\scripts\format.ps1` or
   `./scripts/format.sh` at the root. These rewrite Java and web source, plus Python

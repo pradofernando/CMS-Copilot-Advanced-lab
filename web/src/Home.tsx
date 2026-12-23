@@ -1,49 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useRead } from "./api";
 import { Cover } from "./Cover";
-import { days, setupMessages, trackLabel, type Level } from "./lab/hints";
-import { Icon, preference } from "./ui";
-
-function CopyLine({ intro, prompt }: { intro?: string; prompt: string }) {
-  const target = useRef<HTMLSpanElement>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const [feedback, setFeedback] = useState("");
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function copy() {
-    window.clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setFeedback("✓ Copied");
-      timer.current = window.setTimeout(() => setFeedback(""), 2000);
-    } catch {
-      const selection = window.getSelection();
-      if (target.current && selection) {
-        const range = document.createRange();
-        range.selectNodeContents(target.current);
-        selection.removeAllRanges();
-        selection.addRange(range);
-      }
-      setFeedback("Select and copy");
-    }
-  }
-
-  return (
-    <div className={`copy-line ${intro ? "" : "shared"}`}>
-      <p>
-        {intro && <>{intro} </>}
-        <span ref={target}>{prompt}</span>
-      </p>
-      <button className="outline" onClick={copy} aria-label={`Copy ${intro ? prompt : "shared prompt"}`}>
-        {!feedback && <Icon name="copy" size={16} />}
-        {feedback || "Copy"}
-      </button>
-      <span className="sr-only" role="status">
-        {feedback}
-      </span>
-    </div>
-  );
-}
+import { days, hintDetail, setupMessages, trackLabel, type Level } from "./lab/hints";
+import { CopyLine, Icon, preference } from "./ui";
 
 function Hint({
   id,
@@ -74,7 +33,15 @@ function Hint({
   );
 }
 
-function DayPanel({ level, selected }: { level: Level; selected: boolean }) {
+function DayPanel({
+  level,
+  selected,
+  track,
+}: {
+  level: Level;
+  selected: boolean;
+  track: string | undefined;
+}) {
   const day = days[level];
   return (
     <div
@@ -115,7 +82,12 @@ function DayPanel({ level, selected }: { level: Level; selected: boolean }) {
         </summary>
         <ol>
           {day.hints.map((hint, index) => (
-            <Hint key={hint.heading} id={`hint-${level}-${index}`} {...hint} />
+            <Hint
+              key={hint.heading}
+              id={`hint-${level}-${index}`}
+              {...hint}
+              detail={hintDetail(hint.detail, track)}
+            />
           ))}
         </ol>
       </details>
@@ -131,7 +103,7 @@ function DayPanel({ level, selected }: { level: Level; selected: boolean }) {
 }
 
 export function Home() {
-  const { data, error, refresh } = useRead<{ track: string }>("/api/lab/info");
+  const { data, error, refresh } = useRead<{ track: string }>("/api/lab/info", 8000);
   const [level, setLevel] = useState<Level>(() => (preference("lab-day") === "3" ? 3 : 2));
   const levels = [2, 3] as const;
 
@@ -179,11 +151,15 @@ export function Home() {
       </section>
       <section className="setup sheet" aria-labelledby="setup-title">
         <div className="setup-heading">
-          <h2 id="setup-title">
+          <h2 id="setup-title" aria-live="polite">
             <span className="ready">
               <Icon name={data ? "check" : "prompt"} size={18} />
             </span>
-            You're set up · {trackLabel(data?.track)}
+            {error
+              ? "Start your API"
+              : data
+                ? `You're set up · ${trackLabel(data.track)}`
+                : "Checking your setup"}
           </h2>
           <div role="tablist" aria-label="Course day" onKeyDown={keyDown}>
             {levels.map((id) => (
@@ -211,7 +187,7 @@ export function Home() {
           </p>
         )}
         {levels.map((id) => (
-          <DayPanel key={id} level={id} selected={id === level} />
+          <DayPanel key={id} level={id} selected={id === level} track={data?.track} />
         ))}
       </section>
     </>

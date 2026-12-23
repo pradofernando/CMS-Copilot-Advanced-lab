@@ -572,6 +572,7 @@ main:focus {
   overflow-wrap: anywhere;
 }
 .hints .detail {
+  white-space: pre-line;
   padding: 14px;
   background: var(--inset);
   color: var(--ink);
