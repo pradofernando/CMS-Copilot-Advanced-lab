@@ -1,0 +1,41 @@
+name: Build lab
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    # GHES needs a self-hosted Linux runner label in the CI_RUNNER repository variable.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.18'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.24.0'
+      - name: Package Java API
+        working-directory: api
+        run: ./mvnw -B -DskipTests package
+      - name: Compile Python API
+        working-directory: api-python
+        run: |
+          python -m pip install -r requirements.txt
+          python -m compileall -q .
+      - name: Bundle Case desk
+        working-directory: web
+        run: |
+          npm ci
+          npm run build

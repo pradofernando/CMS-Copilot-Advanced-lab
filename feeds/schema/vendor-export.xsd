@@ -1,0 +1,46 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="authStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="SUBMITTED"/>
+      <xs:enumeration value="IN_REVIEW"/>
+      <xs:enumeration value="PENDED"/>
+      <xs:enumeration value="APPROVED"/>
+      <xs:enumeration value="DENIED"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="vendorExport">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="authorization" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="requestId" type="xs:positiveInteger"/>
+              <xs:element name="memberId">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="SYN-M-[0-9]{6}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="requestingNpi">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="9000000[0-9]{3}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="serviceCode">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:minLength value="1"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="authStatus" type="authStatus"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

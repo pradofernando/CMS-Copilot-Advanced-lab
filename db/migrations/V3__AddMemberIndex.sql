@@ -1,0 +1,1 @@
+CREATE INDEX idx_prior_auth_requests_member_id ON prior_auth_requests(member_id);

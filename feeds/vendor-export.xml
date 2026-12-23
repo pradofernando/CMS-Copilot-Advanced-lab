@@ -1,0 +1,23 @@
+<vendorExport>
+  <authorization>
+    <requestId>1</requestId>
+    <memberId>SYN-M-000101</memberId>
+    <requestingNpi>9000000101</requestingNpi>
+    <serviceCode>LAB-01</serviceCode>
+    <authStatus>SUBMITTED</authStatus>
+  </authorization>
+  <authorization>
+    <requestId>3</requestId>
+    <memberId>SYN-M-000103</memberId>
+    <requestingNpi>9000000103</requestingNpi>
+    <serviceCode>LAB-03</serviceCode>
+    <authStatus>PENDED</authStatus>
+  </authorization>
+  <authorization>
+    <requestId>4</requestId>
+    <memberId>SYN-M-000104</memberId>
+    <requestingNpi>9000000104</requestingNpi>
+    <serviceCode>LAB-04</serviceCode>
+    <authStatus>APPROVED</authStatus>
+  </authorization>
+</vendorExport>
