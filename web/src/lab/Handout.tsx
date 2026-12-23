@@ -35,10 +35,9 @@ function paragraph(source: string) {
 
 function Block({ text, track }: { text: string; track: Track }) {
   if (text.startsWith("```")) {
+    const code = text.split("\n").slice(1, -1).join("\n");
     return (
-      <pre>
-        <code>{text.split("\n").slice(1, -1).join("\n")}</code>
-      </pre>
+      <CopyLine prompt={code} label={code.startsWith("handoffs:") ? "handoffs" : "code block"} codeBlock />
     );
   }
   if (/^(?:\d+\.|-) /.test(text)) {

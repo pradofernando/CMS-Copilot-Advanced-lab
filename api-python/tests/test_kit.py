@@ -16,6 +16,35 @@ def test_fixed_list_and_read_only_route(client: TestClient) -> None:
     assert client.post("/api/lab/kit").status_code == 405
 
 
+def test_invalid_utf8_only_marks_the_affected_item_incomplete(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("main.ROOT", tmp_path)
+    github = tmp_path / ".github"
+    (github / "agents").mkdir(parents=True)
+    (github / "copilot-instructions.md").write_bytes(b"\xff")
+    (github / "agents/test-writer.agent.md").write_text(
+        "Write tests.", encoding="utf-8"
+    )
+
+    response = client.get("/api/lab/kit")
+    assert response.status_code == 200
+    items = response.json()
+    assert len(items) == 7
+    assert {item["path"]: item["valid"] for item in items if item["present"]} == {
+        ".github/copilot-instructions.md": False,
+        ".github/agents/test-writer.agent.md": True,
+    }
+
+
+def test_ignores_utf8_bom_before_frontmatter(tmp_path: Path) -> None:
+    reviewer = tmp_path / ".github/agents/cms-reviewer.agent.md"
+    reviewer.parent.mkdir(parents=True)
+    reviewer.write_text("---\ntools: [read, search]\n---", encoding="utf-8-sig")
+
+    assert any(item["valid"] for item in inspect_kit(tmp_path))
+
+
 def test_validates_headers_and_actual_pipeline_commands(tmp_path: Path) -> None:
     github = tmp_path / ".github"
     scoped = github / "instructions" / "python.instructions.md"

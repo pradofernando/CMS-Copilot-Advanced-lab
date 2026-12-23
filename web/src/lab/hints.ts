@@ -135,8 +135,9 @@ export const days: Record<Level, Day> = {
         heading: "Pipeline · Break it on purpose",
         nudge: "Make the feed fail its schema.",
         detail: {
-          java: `Change line 14 to PENDNG. In api, run ${javaTest}. Check FeedSchemaTest, then push and watch the ci check.`,
-          python: "Change line 14 to PENDNG. Run python -m pytest -q, then push and watch the ci check.",
+          java: `Change line 14 to PENDNG. In api, run ${javaTest}. Check FeedSchemaTest. Keep it local until ci is required, then push and watch it block the merge.`,
+          python:
+            "Change line 14 to PENDNG. Run python -m pytest -q. Keep it local until ci is required, then push and watch it block the merge.",
         },
       },
       {

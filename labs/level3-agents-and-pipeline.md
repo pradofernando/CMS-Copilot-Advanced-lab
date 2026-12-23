@@ -158,8 +158,8 @@ today's pipeline exercise.
 
 **Prompt:** At 10:50, send `Extend .github/workflows/ci.yml. Keep the ci job, runner selection
 and pull requests to main. Add Java and Python tests, web tests and lint, and
-xmllint validation against the vendor schema. Explain each change before editing.
-Do not commit or push.`
+xmllint validation against the vendor schema. Run the XML check first so a bad feed fails fast.
+Explain each change before editing. Do not commit or push.`
 
 Forks have Actions disabled until you enable them on the **Actions** tab. Check
 policy first. GitHub Enterprise Server (GHES) needs an administrator-approved

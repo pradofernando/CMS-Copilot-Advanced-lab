@@ -25,7 +25,7 @@ function stepsFor(python: boolean): Step[] {
     {
       path: ".github/instructions/typescript.instructions.md",
       title: "TypeScript rules",
-      done: "At least one comma-separated applyTo pattern must match a real source file.",
+      done: "Separate applyTo patterns with commas, not braces like {ts,tsx}. At least one must match a real file.",
       level: 2,
       time: "10:58",
     },

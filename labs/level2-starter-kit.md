@@ -138,8 +138,9 @@ Open a matching file in a new chat, ask for an example without editing and check
 
 **Stuck?** Put the quoted patterns between `---` lines. Use `applyTo: 'api/**/*.java'`
 for Java or `applyTo: 'api-python/**/*.py'` for Python. Both tracks use
-`applyTo: 'web/src/**/*.ts,web/src/**/*.tsx'` for TypeScript. If instructions disagree,
-remove the duplicate and retest in a fresh chat.
+`applyTo: 'web/src/**/*.ts,web/src/**/*.tsx'` for TypeScript.
+Separate applyTo patterns with commas, not braces like {ts,tsx}. At least one must match a real file.
+If instructions disagree, remove the duplicate and retest in a fresh chat.
 
 ### 11:08 - Step 3: the add-endpoint skill
 

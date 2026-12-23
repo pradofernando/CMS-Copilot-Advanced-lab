@@ -1,6 +1,7 @@
 package training.cms;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,10 +47,13 @@ final class KitTracker {
         if (!Files.isRegularFile(file) || !file.toRealPath().equals(file)) {
             return new Item(path, false, false);
         }
-        String text = Files.readString(file).replace("\r\n", "\n").strip();
         try {
-            return new Item(path, true, valid.test(text));
-        } catch (YAMLException malformed) {
+            String text = Files.readString(file).replace("\r\n", "\n");
+            if (text.startsWith("\uFEFF")) {
+                text = text.substring(1);
+            }
+            return new Item(path, true, valid.test(text.strip()));
+        } catch (CharacterCodingException | YAMLException malformed) {
             return new Item(path, true, false);
         }
     }

@@ -13,6 +13,31 @@ import org.junit.jupiter.params.provider.ValueSource;
 class KitTrackerTest {
 
     @Test
+    void invalidUtf8OnlyMarksTheAffectedItemIncomplete(@TempDir Path root) throws Exception {
+        var agents = Files.createDirectories(root.resolve(".github/agents"));
+        Files.write(root.resolve(".github/copilot-instructions.md"), new byte[] { (byte) 0xff });
+        Files.writeString(agents.resolve("test-writer.agent.md"), "Write tests.");
+
+        assertThat(KitTracker.inspect(root))
+            .hasSize(7)
+            .filteredOn(KitTracker.Item::present)
+            .containsExactlyInAnyOrder(
+                new KitTracker.Item(".github/copilot-instructions.md", true, false),
+                new KitTracker.Item(".github/agents/test-writer.agent.md", true, true)
+            );
+    }
+
+    @Test
+    void ignoresUtf8BomBeforeFrontmatter(@TempDir Path root) throws Exception {
+        var agents = Files.createDirectories(root.resolve(".github/agents"));
+        Files.writeString(agents.resolve("cms-reviewer.agent.md"), "\uFEFF---\r\ntools: [read, search]\r\n---");
+
+        assertThat(KitTracker.inspect(root)).contains(
+            new KitTracker.Item(".github/agents/cms-reviewer.agent.md", true, true)
+        );
+    }
+
+    @Test
     void scopesMatchRealFilesAtAnyDepthAndSkipGeneratedFolders(@TempDir Path root) throws Exception {
         var instructions = Files.createDirectories(root.resolve(".github/instructions"));
         var java = instructions.resolve("java.instructions.md");
