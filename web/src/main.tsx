@@ -4,9 +4,8 @@ import { Board } from "./Board";
 import { Feed } from "./Feed";
 import { Home } from "./Home";
 import { Kit } from "./Kit";
-import { Icon, preference } from "./ui";
-import "./desk.css";
-import "./cases.css";
+import { ThemePicker } from "./ThemePicker";
+import { Icon } from "./ui";
 
 const pages = [
   ["home", "Home"],
@@ -17,7 +16,6 @@ const pages = [
 
 function App() {
   const [route, setRoute] = useState(location.hash);
-  const [light, setLight] = useState(() => preference("desk-theme") === "light");
   const main = useRef<HTMLElement>(null);
   const [path, section] = route.slice(1).split("/");
   const [page, label] = pages.find(([name]) => name === path) ?? pages[0];
@@ -34,14 +32,6 @@ function App() {
   useEffect(() => {
     document.title = `${label} | Case desk`;
   }, [label]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = light ? "light" : "dark";
-  }, [light]);
-
-  function switchTheme() {
-    setLight(!light);
-    preference("desk-theme", light ? "dark" : "light");
-  }
 
   return (
     <div className="desk">
@@ -89,10 +79,7 @@ function App() {
               / <b>{label}</b>
             </span>
           </div>
-          <button className="theme" onClick={switchTheme} aria-label={light ? "Dark mode" : "Light mode"}>
-            <Icon name={light ? "moon" : "sun"} size={18} />
-            <span>{light ? "Dark" : "Light"} mode</span>
-          </button>
+          <ThemePicker />
         </header>
         <main ref={main} tabIndex={-1} id="content" className={`page ${page}`}>
           {page === "home" && <Home />}

@@ -13,21 +13,23 @@
 }
 
 :root {
-  color-scheme: dark;
-  --ink: #f1f5fc;
-  --muted: #b0c0d4;
-  --subtle: #99aec7;
-  --paper: #091423;
-  --rail: #0c192b;
-  --panel: #112237;
-  --raised: #172c44;
-  --inset: #0b192a;
-  --line: #30445c;
-  --control: #617992;
-  --accent: #ffbd56;
-  --accent-bg: #30291f;
+  color-scheme: light dark;
+  --ink: light-dark(#12243a, #f1f5fc);
+  --muted: light-dark(#40546c, #b0c0d4);
+  --subtle: light-dark(#506179, #99aec7);
+  --paper: light-dark(#f1f4f8, #091423);
+  --rail: light-dark(#fafbfe, #0c192b);
+  --panel: light-dark(#fff, #112237);
+  --raised: light-dark(#edf2f8, #172c44);
+  --inset: light-dark(#f5f7fa, #0b192a);
+  --line: light-dark(#ccd5e0, #30445c);
+  --control: light-dark(#78879a, #617992);
+  --accent: light-dark(#884800, #ffbd56);
+  --accent-bg: light-dark(#ffedcc, #30291f);
   --solid: #ffbd56;
-  --good: #71dda3;
+  --on-solid: #122339;
+  --good: light-dark(#12653e, #71dda3);
+  --scrim: light-dark(rgb(3 10 21 / 0.42), rgb(3 10 21 / 0.72));
   --edge: clamp(26px, 4vw, 64px);
   --pad: clamp(22px, 2.5vw, 36px);
   --rail-width: clamp(214px, 17.5vw, 254px);
@@ -42,19 +44,9 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --ink: #12243a;
-  --muted: #40546c;
-  --subtle: #506179;
-  --paper: #f1f4f8;
-  --rail: #fafbfe;
-  --panel: #fff;
-  --raised: #edf2f8;
-  --inset: #f5f7fa;
-  --line: #ccd5e0;
-  --control: #78879a;
-  --accent: #884800;
-  --accent-bg: #ffedcc;
-  --good: #12653e;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -146,8 +138,7 @@ main:focus {
 }
 .outline,
 .primary,
-.text-button,
-.theme {
+.text-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,8 +156,7 @@ main:focus {
   padding: 0.4rem 0.9rem;
   border: 1px solid var(--control);
 }
-.outline:hover,
-.theme:hover {
+.outline:hover {
   color: var(--accent);
   border-color: var(--accent);
   background: var(--raised);
@@ -174,7 +164,7 @@ main:focus {
 .primary {
   padding: 0.65rem 1.35rem;
   background: var(--solid);
-  color: #172233;
+  color: var(--on-solid);
 }
 .primary:hover {
   background: #ffcf80;
@@ -309,13 +299,59 @@ main:focus {
   margin-left: 12px;
   font-weight: 600;
 }
-.theme {
-  padding: 0 10px;
-  margin-right: -10px;
-  color: var(--ink);
+.theme-picker {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 4px;
+  margin: 0;
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  background: var(--inset);
 }
-.theme svg {
-  color: var(--accent);
+.theme-picker label {
+  position: relative;
+}
+.theme-picker input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.theme-picker span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.theme-picker label:hover span {
+  color: var(--ink);
+  background: var(--raised);
+}
+.theme-picker input:checked + span {
+  color: var(--on-solid);
+  background: var(--solid);
+  border-color: var(--accent);
+}
+.theme-picker input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .theme-picker input:checked + span {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
 }
 .page {
   max-width: 1380px;
@@ -433,7 +469,7 @@ main:focus {
   place-items: center;
   border-radius: 50%;
   background: var(--solid);
-  color: #15283e;
+  color: var(--on-solid);
   width: 27px;
   height: 27px;
   flex: none;
@@ -740,11 +776,23 @@ main:focus {
   .crumb {
     display: none;
   }
-  .theme span {
+  .mast {
+    gap: 8px;
+    padding-block: 8px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .theme-picker {
+    gap: 2px;
+    padding: 3px;
+  }
+  .theme-picker svg {
     display: none;
   }
-  .theme {
-    width: 42px;
+  .theme-picker span {
+    padding: 0 8px;
+    min-height: 44px;
+    font-size: 0.85rem;
   }
   .hero {
     position: relative;

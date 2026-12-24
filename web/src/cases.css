@@ -160,7 +160,7 @@ body:has(.drawer[open]) {
   animation: reveal 0.23s cubic-bezier(0.18, 0.7, 0.2, 1);
 }
 .drawer::backdrop {
-  background: rgb(3 10 21 / 0.72);
+  background: var(--scrim);
 }
 @keyframes reveal {
   from {
@@ -285,7 +285,7 @@ dd {
   letter-spacing: 0.05em;
   border-radius: 9px;
   background: var(--solid);
-  color: #122339;
+  color: var(--on-solid);
 }
 .verdict .fail {
   color: var(--accent);

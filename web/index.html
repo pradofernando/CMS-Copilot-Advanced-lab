@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply a saved override before the stylesheet and React bundle load.
+      try {
+        const saved = localStorage.getItem("desk-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+        console.warn("Cannot read the saved theme. Using the device setting.", error);
+      }
+    </script>
+    <link rel="stylesheet" href="/src/desk.css" />
+    <link rel="stylesheet" href="/src/cases.css" />
     <title>Case desk | Prior Authorization Tracker</title>
   </head>
   <body>

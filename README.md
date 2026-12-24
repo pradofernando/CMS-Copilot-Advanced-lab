@@ -137,7 +137,12 @@ Home briefly says **Checking your setup**, then **You're set up · Java track** 
 **You're set up · Python track**. Choose **Level 2 (Day 1)**. Open the handout
 shown under **Open in VS Code**. Expand **Lab hints** only when you need a nudge.
 
-[![Case desk Home on the Python track. The selected Day 1 tab shows the handout path, hands-on time, restart message and Lab hints.](docs/images/case-desk-home.png)](docs/images/case-desk-home.png)
+Choose **Light**, **Dark** or **System** at the top right of any page.
+**System** follows your device's color setting by default. Case desk remembers
+your choice in this browser if site storage is enabled. To change it with the
+keyboard, press **Tab** to reach the theme picker, then use the arrow keys.
+
+[![Case desk Home in dark mode on the Python track. The theme picker is at the top right. The Day 1 tab shows the handout path, hands-on time, restart message and Lab hints.](docs/images/case-desk-home.png)](docs/images/case-desk-home.png)
 
 *The example shows Python. Java participants should see Java in the heading.
 Select any image in this guide to enlarge it.*
@@ -330,7 +335,7 @@ npm run lint
 npm run build
 ```
 
-Expect **16 web tests** to pass on the starter. The build checks and bundles the
+Expect **20 web tests** to pass on the starter. The build checks and bundles the
 code; it doesn't start the site. In that same `web` terminal, run **one** command
 from the table. `LAB_API_PORT` tells the website which API to contact.
 
