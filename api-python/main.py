@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from cases import CaseStore, NotFound, PriorAuthRequest, StatusEvent
+from cases import CaseStore, NotFound, PriorAuthRequest, StatusEvent, WithdrawalConflict
 from feed import FeedSummary, read_feed
 from kit import KitItem, inspect_kit
 
@@ -28,6 +28,11 @@ async def not_found(request: Request, error: NotFound) -> JSONResponse:
     return JSONResponse({"code": "NOT_FOUND", "message": str(error)}, status_code=404)
 
 
+@app.exception_handler(WithdrawalConflict)
+async def conflict(request: Request, error: WithdrawalConflict) -> JSONResponse:
+    return JSONResponse({"code": "CONFLICT", "message": str(error)}, status_code=409)
+
+
 @app.get("/api/prior-auths", response_model=None)
 async def list_requests() -> list[PriorAuthRequest]:
     return app.state.cases.read()
@@ -42,6 +47,11 @@ async def get_request(id: int) -> PriorAuthRequest:
 @app.get("/api/prior-auths/{id}/history", response_model=None)
 async def history(id: int) -> list[StatusEvent]:
     return app.state.cases.get(id)["history"]
+
+
+@app.post("/api/prior-auths/{id}/withdraw", response_model=None)
+async def withdraw(id: int) -> PriorAuthRequest:
+    return app.state.cases.withdraw(id)
 
 
 @app.get("/priorAuth/{id}", response_class=Response, response_model=None)

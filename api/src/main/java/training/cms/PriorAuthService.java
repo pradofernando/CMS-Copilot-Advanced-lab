@@ -4,6 +4,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class PriorAuthService {
@@ -23,5 +24,16 @@ class PriorAuthService {
 
     PriorAuthRequest get(long id) {
         return repository.find(id).orElseThrow(() -> new NotFoundException(id));
+    }
+
+    @Transactional
+    public PriorAuthRequest withdraw(long id) {
+        boolean updated = repository.withdrawIfOpen(id);
+        PriorAuthRequest request = get(id);
+        if (!updated) {
+            throw new WithdrawalConflict(id);
+        }
+        log.info("Withdrew a prior authorization request");
+        return request;
     }
 }
